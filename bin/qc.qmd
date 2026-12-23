@@ -1,0 +1,103 @@
+---
+format:
+  typst
+geometry:
+  - left = 0.75in
+  - right = 0.75in
+params:
+  sample_id: "EGP017_25_044"
+---
+
+## QC Report
+
+
+
+### Decontamination
+
+```{r}
+#| echo: false
+#| results: asis
+
+sid <- params$sample_id
+suffixes <- c(
+  ".blob.circle.png", ".blob.circle_1.png", ".blob.circle_2.png",
+  ".snail.png",  ".snail_1.png", ".snail_2.png",
+  ".cumulative.png",  ".cumulative_1.png", ".cumulative_2.png"
+)
+
+#col_notes <- c(
+#  "Before Decontamination",
+#  "Taxonomy Selection",
+#  "Core Selection"
+#)
+
+paths <- paste0(sid, suffixes)
+stopifnot(all(file.exists(paths)))
+
+labels <- paste0(letters[seq_along(paths)], ".")
+panels <- sprintf(
+  '    stack(dir: ttb, spacing: 4pt, align(left, text(weight: "bold")[%s]), image("%s", width: 100%%)),',
+  labels,
+  paths
+)
+
+#footers <- sprintf(
+#  '    align(center, text(size: 9pt, fill: luma(90))[**%s**]),',
+#  col_notes
+#)
+
+cat(
+  "```{=typst}\n",
+  "#figure(\n",
+  "  grid(\n",
+  "    columns: (1fr, 1fr, 1fr),\n",
+  "    column-gutter: 12pt,\n",
+  "    row-gutter: 0pt,\n",
+  "    inset: (x: 1pt),\n",
+  "    stroke: (x, y) => if x < 2 { (right: 1pt + luma(180)) },\n",
+  paste(panels, collapse = "\n"), "\n",
+#  paste(footers, collapse = "\n"), "\n",
+  "  ),\n",
+  "  caption: [3x3 blobtools reports for ", sid, ".]\n",
+  ")\n",
+  "```\n",
+  sep = ""
+)
+```
+
+### Assembly Metrics
+
+```{r}
+#| echo: false
+#| results: asis
+
+sid <- params$sample_id
+suffixes <- c(
+  "_snail.svg", ".spectra.png", "_coverage_plot.png"
+)
+
+paths <- paste0(sid, suffixes)
+
+labels <- c("a.", "b.", "c.")
+cells <- sprintf(
+  '    stack(dir: ttb, spacing: 4pt, align(left, text(weight: "bold")[%s]), image("%s", width: 100%%)),',
+  labels,
+  paths
+)
+cells[3] <- paste0("    grid.cell(colspan: 2,\n  ", cells[3], "\n    ),")
+
+cat(
+  "```{=typst}\n",
+  "#figure(\n",
+  "  grid(\n",
+  "    columns: (1fr, 1fr),\n",
+  "    column-gutter: 14pt,\n",
+  "    row-gutter: 12pt,\n",
+  paste(cells, collapse = "\n"), "\n",
+  "  ),\n",
+  "  caption: [Assembly quality report for ", sid, ".]\n",
+  ")\n",
+  "```\n",
+  sep = ""
+)
+```
